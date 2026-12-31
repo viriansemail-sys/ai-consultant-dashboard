@@ -1,0 +1,4 @@
+_source-copy/
+backups/
+*.bak*
+.DS_Store

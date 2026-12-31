@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="rgb(5,32,73)">
+<title>Project Board (sample)</title>
+<style>
+:root{
+  --bg:#f3f6fa; --surface:#ffffff; --ink:#0a1a33; --muted:#51617c; --line:#d8e0ec;
+  --navy:rgb(5,32,73); --blue:#007cbe; --teal:#00a598; --amber:#b86e00;
+  --done:#0f8a5f; --now:#007cbe; --next:#6f60a8; --chip:#edf2f9; --shadow:0 6px 22px rgba(5,32,73,.09);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:rgb(7,17,32); --surface:#0f1b2f; --ink:#e8eef9; --muted:#9db0cc; --line:#21314e;
+    --navy:#0b2757; --blue:#4db8ee; --teal:#3ccfc0; --amber:#f0a93a;
+    --done:#43c795; --now:#4db8ee; --next:#a99be0; --chip:#15233d; --shadow:0 6px 22px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:rgb(7,17,32); --surface:#0f1b2f; --ink:#e8eef9; --muted:#9db0cc; --line:#21314e;
+  --navy:#0b2757; --blue:#4db8ee; --teal:#3ccfc0; --amber:#f0a93a;
+  --done:#43c795; --now:#4db8ee; --next:#a99be0; --chip:#15233d; --shadow:0 6px 22px rgba(0,0,0,.4);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.gut{padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.in{max-width:1000px;margin:0 auto}
+header{background:linear-gradient(120deg,rgb(5,32,73) 0%,#0a3a7a 58%,#007cbe 100%);color:#fff;padding-block:calc(22px + env(safe-area-inset-top,0px)) 20px;position:relative;overflow:hidden}
+.orb{position:absolute;border-radius:50%;background:#fff;opacity:.13;animation:float 9s ease-in-out infinite}
+.o1{width:230px;height:230px;right:-70px;top:-90px}.o2{width:110px;height:110px;right:24%;bottom:-55px;animation-delay:-3s}.o3{width:64px;height:64px;left:6%;top:24px;animation-delay:-6s}
+.brand{display:flex;align-items:center;gap:14px;position:relative;z-index:2;animation:rise .7s ease both;flex-wrap:wrap}
+.mark{display:flex;align-items:center;justify-content:center;min-width:76px;height:50px;padding:0 12px;border-radius:10px;background:#fff;color:rgb(5,32,73);font:800 1.45rem/1 Georgia,"Times New Roman",serif;letter-spacing:.5px}
+.mark img{max-height:38px;max-width:140px;display:block}
+header h1{margin:0;font-size:1.45rem}
+header p{margin:2px 0 0;opacity:.9;font-size:.95rem}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;position:relative;z-index:2;animation:rise .7s .15s ease both}
+.pill{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 12px;font-size:.8rem}
+.theme{margin-left:auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:5px 14px;font:inherit;font-size:.8rem;cursor:pointer}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs[hidden]{display:none}
+.tabs.sub{padding-top:0;gap:5px}
+.slide{display:block;width:100%;margin:0 0 10px;height:22px;accent-color:var(--blue);cursor:pointer}
+.slide[hidden]{display:none}
+.tabs.sub .tab{padding:6px 11px;font-size:.82rem;border-radius:10px}
+.tabs.sub .tab[aria-selected="true"]{background:var(--blue);border-color:var(--blue)}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 13px;border-radius:12px;font:inherit;font-size:.88rem;cursor:pointer;white-space:nowrap;transition:transform .15s,background .2s,color .2s}
+.tab small{display:block;font-size:.68rem;color:var(--muted);line-height:1.1}
+.tab:hover{transform:translateY(-2px)}
+.tab[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tab[aria-selected="true"] small{color:rgba(255,255,255,.78)}
+.tab:focus-visible,.theme:focus-visible,.tile:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+main{padding-block:6px 70px}
+.panel[hidden]{display:none}
+.panel{animation:panelIn .45s ease both}
+h2{margin:24px 0 6px;font-size:1.3rem}
+h3{margin:0 0 8px;font-size:1rem}
+.lede{color:var(--muted);margin:0 0 14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);min-width:0;opacity:0;animation:rise .55s ease forwards;animation-delay:calc(var(--i,0)*80ms)}
+.card ul{margin:0;padding-left:1.1rem}.card li{margin:5px 0}
+.done h3{color:var(--done)}.now h3{color:var(--now)}.next h3{color:var(--next)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:7px}
+.now .dot{animation:pulse 1.6s ease-in-out infinite}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.73rem;font-weight:650;background:var(--chip);color:var(--muted);border:1px solid var(--line);vertical-align:2px;white-space:nowrap}
+.chip.done{color:var(--done);border-color:var(--done)}.chip.now{color:var(--now);border-color:var(--now)}.chip.next{color:var(--next);border-color:var(--next)}.chip.warn{color:var(--amber);border-color:var(--amber)}
+.bar{height:12px;border-radius:999px;background:var(--chip);border:1px solid var(--line);overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--teal));animation:fill 1.2s .2s cubic-bezier(.2,.8,.2,1) forwards}
+.small{font-size:.82rem;color:var(--muted)}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);text-align:center}
+.stat b{display:block;font-size:2rem;line-height:1.1;color:var(--blue);font-variant-numeric:tabular-nums}
+.stat span{font-size:.8rem;color:var(--muted)}
+.tile{display:block;text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer;transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+.tile h3{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.feat{display:grid;gap:12px}
+.fcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);min-width:0;opacity:0;animation:rise .5s ease forwards;animation-delay:calc(var(--i,0)*70ms)}
+.fcard h3{margin:0 0 8px;font-size:1.02rem;color:var(--blue)}
+.fcard dl{margin:0;display:grid;gap:6px}
+.fcard dt{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.fcard dd{margin:0 0 4px}
+.callout{border-left:5px solid var(--amber);background:var(--surface);border-radius:12px;padding:12px 14px;margin:14px 0;box-shadow:var(--shadow)}
+.callout.ok{border-color:var(--done)}.callout.info{border-color:var(--blue)}
+.say{background:linear-gradient(135deg,var(--navy),#0a4a96);color:#fff;border-radius:16px;padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.say p{margin:0 0 10px}.say p:last-child{margin:0}
+.say::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.14) 50%,transparent 70%);transform:translateX(-120%);animation:shine 5s 1s ease-in-out infinite}
+.steps{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;opacity:0;animation:rise .5s ease forwards;animation-delay:calc(var(--i)*120ms);min-width:0}
+.step b{display:block;color:var(--blue)}.step span{color:var(--muted);font-size:.85rem}
+.timeline{position:relative;padding-left:24px;margin-top:8px}
+.timeline::before{content:"";position:absolute;left:7px;top:4px;bottom:4px;width:3px;background:var(--line);border-radius:3px}
+.tl{position:relative;margin:0 0 14px;opacity:0;animation:rise .5s ease forwards;animation-delay:calc(var(--i)*90ms)}
+.tl::before{content:"";position:absolute;left:-24px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--blue);border:3px solid var(--bg)}
+.tl b{display:block}.tl span{color:var(--muted);font-size:.9rem}
+.check{padding-left:0!important}.check li{list-style:none}.check li::before{content:"\2610";margin-right:8px;color:var(--muted)}
+.todo{list-style:none;margin:0;padding:0!important}
+.todo li{display:flex;gap:10px;align-items:flex-start;margin:0!important;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:8px}
+.todo li:last-child{border-bottom:0}
+.todo input{flex:0 0 auto;width:22px;height:22px;margin:1px 0 0;accent-color:var(--done);cursor:pointer}
+.todo label{cursor:pointer;flex:1;min-width:0}
+.todo li.ticked label{color:var(--muted);text-decoration:line-through}
+.todo .when{flex:0 0 auto;font-size:.72rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.pcount{font-size:.78rem;font-weight:650;color:var(--muted);font-style:normal;margin-left:6px}
+.sync{position:sticky;bottom:10px;z-index:9;margin:18px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--muted);border-radius:12px;padding:8px 12px;font-size:.8rem;color:var(--muted);box-shadow:var(--shadow)}
+.sync.ok{border-left-color:var(--done)}.sync.warn{border-left-color:var(--amber);color:var(--ink)}
+.sync b{color:var(--ink)}
+.mini{height:8px;flex:1;min-width:90px;border-radius:999px;background:var(--chip);border:1px solid var(--line);overflow:hidden}
+.mini i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--teal));transition:width .4s}
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.tbl th,.tbl td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.filter{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.filter input{flex:1;min-width:180px;font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.fbtn,.copy{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.fbtn[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.copy:hover,.fbtn:hover{border-color:var(--blue)}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin:0 0 10px;overflow:hidden}
+.doc summary{cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;list-style:none}
+.doc summary::-webkit-details-marker{display:none}
+.doc summary b{flex:1;min-width:180px}
+.doc[open] summary{border-bottom:1px solid var(--line)}
+.doc .body{padding:12px 14px}
+.doc .path{display:block;font:.8rem/1.4 ui-monospace,Consolas,monospace;color:var(--muted);word-break:break-all;margin:6px 0 10px}
+.ladder .step{cursor:pointer;text-align:left;font:inherit;color:inherit}
+.ladder .step[aria-pressed="true"]{border-color:var(--blue);box-shadow:var(--shadow)}
+.step:focus-visible,.copy:focus-visible,.fbtn:focus-visible,.doc summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+footer{margin-top:34px;color:var(--muted);font-size:.8rem}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes panelIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes fill{to{width:var(--w)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:.45}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+@keyframes shine{0%{transform:translateX(-120%)}40%,100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important;animation-iteration-count:1!important}
+  .card,.step,.tl,.fcard{opacity:1}.bar i{width:var(--w)}
+}
+</style>
+</head>
+<body>
+<header class="gut">
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+  <div class="in">
+    <div class="brand">
+      <div class="mark" id="mark"></div>
+      <div><h1 id="boardTitle"></h1><p id="boardSub"></p></div>
+    </div>
+    <div class="pills" id="pills"><button class="theme" id="themeBtn" type="button">Light / Dark</button></div>
+  </div>
+</header>
+
+<nav class="gut" aria-label="Sections"><div class="in"><div class="tabs" role="tablist" id="tabs"></div><div class="tabs sub" role="tablist" aria-label="Tickets" id="subtabs" hidden></div><input type="range" class="slide" id="subslide" min="0" max="100" value="0" step="1" aria-label="Slide through the ticket tabs" hidden></div></nav>
+
+<main class="gut"><div class="in" id="panels">
+
+<section class="panel" id="overview" role="tabpanel" hidden>
+  <h2>Overview</h2>
+  <p class="lede">Four sample tickets for a made-up client. Tap a tile to open a ticket and see its features, status and evidence.</p>
+  <div class="stats">
+    <div class="stat"><b data-n="4">0</b><span>sample tickets</span></div>
+    <div class="stat"><b data-n="1">0</b><span>shipped</span></div>
+    <div class="stat"><b data-n="1">0</b><span>in progress</span></div>
+    <div class="stat"><b data-n="1">0</b><span>planned</span></div>
+    <div class="stat"><b data-n="1">0</b><span>blocked</span></div>
+    <div class="stat"><b data-n="9">0</b><span>features tracked</span></div>
+  </div>
+  <div class="callout"><b>Sample callout, needs attention.</b> Use this amber box for the one thing that must not be missed this week, such as a deadline or a risk.</div>
+  <div class="callout info"><b>Sample callout, for information.</b> Use this blue box for an open issue, who leads it and what is still unknown.</div>
+  <h2>Tickets and work items</h2>
+  <p class="small">Sample data. The tiles are drawn from the tickets list in the edit block.</p>
+  <div class="grid" id="tiles"></div>
+  <h2>This week, to do <em class="pcount" data-count="week"></em></h2>
+  <p class="lede">A sample week. Write one line per task; the small label on the left is the day.</p>
+  <div class="card" style="--i:0"><ul class="todo" data-group="week">
+    <li data-k="wk-plan"><span class="when">Mon</span>Agree the goals for the week with the sponsor</li>
+    <li data-k="wk-standup"><span class="when">Mon</span>Project check-in meeting</li>
+    <li data-k="wk-1002-build"><span class="when">Tue</span>TCK-1002: finish the reminder wording and test it</li>
+    <li data-k="wk-1004-chase"><span class="when">Tue</span>TCK-1004: follow up on the access request</li>
+    <li data-k="wk-1003-plan"><span class="when">Wed</span>TCK-1003: write the plan and send it for approval</li>
+    <li data-k="wk-demo"><span class="when">Thu</span>Show the week's progress to the client group</li>
+    <li data-k="wk-notes">Keep the evidence folder tidy as work lands</li>
+    <li data-k="wk-status"><span class="when">Fri</span>Send the weekly status note</li>
+  </ul></div>
+  <h2>How I work</h2>
+  <div class="grid">
+    <div class="card" style="--i:0"><h3>Method</h3><ul><li>Understand the request before touching anything</li><li>Write a short plan and get a yes</li><li>Keep proof of what changed</li></ul></div>
+    <div class="card" style="--i:1"><h3>Skills</h3><ul><li>List the skills this engagement uses</li><li>Keep it to three or four lines</li><li>Sample text, replace with your own</li></ul></div>
+    <div class="card" style="--i:2"><h3>Safeguards</h3><ul><li>Sample data on this page, never real records</li><li>No passwords or keys in any note</li><li>A named person approves each release</li></ul></div>
+  </div>
+</section>
+
+<section class="panel" id="today" role="tabpanel" hidden>
+  <h2>Today, Mon <em class="pcount" data-count="today"></em></h2>
+  <p class="lede">A sample day. Tick each line as it is done; the count beside the heading keeps score.</p>
+  <div class="callout"><b>Sample note:</b> put who is away, or anything that changes the plan for the day, in this box.</div>
+  <div class="grid">
+    <div class="card" style="--i:0"><h3>Start of day</h3><ul class="todo" data-group="today">
+      <li data-k="td-inbox">Clear the inbox and chat</li>
+      <li data-k="td-calendar">Check the calendar for the day</li>
+      <li data-k="td-top3">Pick the three things that matter most</li>
+    </ul></div>
+    <div class="card" style="--i:1"><h3>Meetings</h3><ul class="todo" data-group="today">
+      <li data-k="td-meet-prep">Prepare two questions for the check-in</li>
+      <li data-k="td-meet">Project check-in meeting</li>
+      <li data-k="td-meet-notes">Write up decisions and owners afterwards</li>
+    </ul></div>
+    <div class="card" style="--i:2"><h3>Build</h3><ul class="todo" data-group="today">
+      <li data-k="td-1002-word">TCK-1002: draft the reminder wording</li>
+      <li data-k="td-1002-test">TCK-1002: test with sample bookings</li>
+      <li data-k="td-1003-read">TCK-1003: read the request again and list open questions</li>
+    </ul></div>
+    <div class="card" style="--i:3"><h3>End of day</h3><ul class="todo" data-group="today">
+      <li data-k="td-board">Update this board</li>
+      <li data-k="td-lessons">Write one lesson from the day</li>
+    </ul></div>
+  </div>
+  <h2>First thing tomorrow, Tue <em class="pcount" data-count="tomorrow"></em></h2>
+  <p class="lede">A short sample list so the next morning starts fast.</p>
+  <div class="grid">
+    <div class="card" style="--i:0"><h3>Before the first meeting</h3><ul class="todo" data-group="tomorrow">
+      <li data-k="tm-review">Read yesterday's notes</li>
+      <li data-k="tm-1004-ask">TCK-1004: ask for an update on the access request</li>
+    </ul></div>
+    <div class="card" style="--i:1"><h3>Build</h3><ul class="todo" data-group="tomorrow">
+      <li data-k="tm-1002-finish">TCK-1002: finish testing and collect evidence</li>
+      <li data-k="tm-1003-plan">TCK-1003: first draft of the plan</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="panel" id="workstream" role="tabpanel" hidden>
+  <h2>Workstream</h2>
+  <p class="lede">A sample workstream: one larger piece of work that spans several tickets. Rename this tab for your own.</p>
+  <div class="steps">
+    <div class="step" style="--i:0"><b>1. Discover</b><span>Requests gathered and read</span> <span class="chip done">Done</span></div>
+    <div class="step" style="--i:1"><b>2. Plan</b><span>Approach agreed with the sponsor</span> <span class="chip done">Done</span></div>
+    <div class="step" style="--i:2"><b>3. Build</b><span>Changes made in the test area</span> <span class="chip now">Now</span></div>
+    <div class="step" style="--i:3"><b>4. Test</b><span>Checked against sample data</span> <span class="chip next">Next</span></div>
+    <div class="step" style="--i:4"><b>5. Release</b><span>Approved and switched on</span> <span class="chip next">Next</span></div>
+    <div class="step" style="--i:5"><b>6. Hand over</b><span>Notes and training delivered</span> <span class="chip next">Next</span></div>
+  </div>
+  <h2>Where each piece stands</h2>
+  <div class="card scroll" style="--i:0"><table class="tbl">
+    <tr><th>Piece</th><th>Ticket</th><th>State</th><th>Next</th></tr>
+    <tr><td>Booking form</td><td>TCK-1001</td><td><span class="chip done">Shipped</span></td><td>Nothing open. Watch for feedback.</td></tr>
+    <tr><td>Reminder messages</td><td>TCK-1002</td><td><span class="chip now">In progress</span></td><td>Finish the wording, then test.</td></tr>
+    <tr><td>Reports page</td><td>TCK-1003</td><td><span class="chip next">Planned</span></td><td>Plan to be written and approved.</td></tr>
+    <tr><td>Single sign-on</td><td>TCK-1004</td><td><span class="chip warn">Blocked</span></td><td>Waiting for access from the client's IT group.</td></tr>
+  </table></div>
+  <div class="callout info"><b>Sample note:</b> use this box for something that stays as it is and is easy to mistake for part of the work.</div>
+  <div class="callout"><b>Sample risk:</b> use this box for the thing most likely to slow the workstream down, and who can clear it.</div>
+  <h2>Build checklist <em class="pcount" data-count="workstream"></em></h2>
+  <div class="grid">
+    <div class="card" style="--i:0"><h3>Reminder messages (TCK-1002)</h3><ul class="todo" data-group="workstream">
+      <li data-k="ws-02-plan">Plan written and approved</li>
+      <li data-k="ws-02-build">Built in the test area</li>
+      <li data-k="ws-02-test">Tested with sample bookings</li>
+      <li data-k="ws-02-evidence">Before and after evidence saved</li>
+      <li data-k="ws-02-note">Ticket note sent</li>
+    </ul></div>
+    <div class="card" style="--i:1"><h3>Reports page (TCK-1003)</h3><ul class="todo" data-group="workstream">
+      <li data-k="ws-03-plan">Plan written and approved</li>
+      <li data-k="ws-03-build">Built in the test area</li>
+      <li data-k="ws-03-test">Tested with sample figures</li>
+      <li data-k="ws-03-evidence">Before and after evidence saved</li>
+      <li data-k="ws-03-note">Ticket note sent</li>
+    </ul></div>
+    <div class="card" style="--i:2"><h3>Open questions</h3><ul class="todo" data-group="workstream">
+      <li data-k="ws-q-owner">Who signs off each release?</li>
+      <li data-k="ws-q-access">When does the sign-on access arrive?</li>
+      <li data-k="ws-q-reports">Which three reports matter most?</li>
+    </ul></div>
+  </div>
+  <div class="callout ok"><b>Sample definition of done:</b> say in one line what a pass looks like, so everyone checks the same thing.</div>
+</section>
+
+<section class="panel" id="advisory" role="tabpanel" hidden>
+  <h2>Advisory <span class="chip warn">sample</span></h2>
+  <p class="lede">A sample tab for the advice side of an engagement: what was asked, what comes next, and the papers behind it.</p>
+  <div class="grid">
+    <div class="card" style="--i:0"><h3>What was asked</h3><ul><li>Find where the booking process loses time</li><li>Suggest three improvements, smallest first</li><li>Show each idea working before it is built out</li></ul></div>
+    <div class="card" style="--i:1"><h3>New requests</h3><ul><li>A one-page summary for the steering group</li><li>A short demo for front-desk staff</li></ul></div>
+    <div class="card" style="--i:2"><h3>Still to confirm</h3><ul><li>Who owns the decision on each idea</li><li>The budget and the time frame</li><li>How success is measured</li></ul></div>
+  </div>
+  <h2>My next moves <em class="pcount" data-count="advisory"></em></h2>
+  <div class="card" style="--i:0"><ul class="todo" data-group="advisory">
+    <li data-k="ad-interviews">Book three listening sessions with staff</li>
+    <li data-k="ad-map">Map the booking process on one page</li>
+    <li data-k="ad-rank">Rank the ideas by effort and benefit</li>
+    <li data-k="ad-demo">Build one small demo of the top idea</li>
+    <li data-k="ad-summary">Write the one-page summary</li>
+    <li data-k="ad-present">Present to the steering group</li>
+  </ul></div>
+  <h2>Adoption ladder</h2>
+  <p class="small">Tap a step to read what it means. The steps come from the ladder list in the edit block.</p>
+  <div class="steps ladder" id="ladder"></div>
+  <div class="callout info" id="ladderText" aria-live="polite"></div>
+  <h2>Plan by phase <em class="pcount" data-count="phases"></em></h2>
+  <div class="card" style="--i:0"><ul class="todo" data-group="phases">
+    <li data-k="ph-0"><span class="when">Week 1</span>Phase 0. Set up: agree scope, access and the people to meet</li>
+    <li data-k="ph-1"><span class="when">Weeks 2 to 3</span>Phase 1. Listen: sessions with the people who do the work</li>
+    <li data-k="ph-2"><span class="when">Week 4</span>Phase 2. Rank: pick the top three ideas</li>
+    <li data-k="ph-3"><span class="when">Weeks 5 to 7</span>Phase 3. Show: one small demo per idea</li>
+    <li data-k="ph-4"><span class="when">Week 8</span>Phase 4. Recommend: one page and a roadmap</li>
+  </ul></div>
+  <p class="small">Sample phases with made-up weeks.</p>
+  <h2>Documents <em class="pcount" id="docCount"></em></h2>
+  <p class="lede">Sample documents. Open a row to read what is in it and where the file lives.</p>
+  <div class="filter"><input id="docQ" type="search" placeholder="Search documents" aria-label="Search documents">
+    <button type="button" class="fbtn" data-f="all" aria-pressed="true">All</button>
+    <button type="button" class="fbtn" data-f="plan" aria-pressed="false">Plans</button>
+    <button type="button" class="fbtn" data-f="research" aria-pressed="false">Research</button>
+    <button type="button" class="fbtn" data-f="message" aria-pressed="false">Messages</button>
+    <button type="button" class="fbtn" data-f="meeting" aria-pressed="false">Meetings</button>
+  </div>
+  <div id="docs"></div>
+</section>
+
+<div class="sync" id="sync" role="status"><b id="scount">0 / 0</b><span class="mini"><i id="sbar"></i></span><span id="stext">Loading saved ticks...</span></div>
+<footer>Sample data only. Every name, ticket and document on this page is made up. Keep real records, personal data and passwords out of it.</footer>
+</div></main>
+
+<script>
+/* ===== EDIT THIS BLOCK ===== */
+/* Everything a new board needs is in BOARD. Change the values, keep the field names.
+   Ticket ids and check box keys are permanent: never rename or renumber them once in use. */
+var BOARD={
+  owner:"Your Name",
+  client:"Northwind Health (sample)",
+  mark:"NH",
+  subtitle:"Sample work brief for a made-up client. Replace it with your own project.",
+  pills:["Sample data","Client: Northwind Health (sample)","Area: test","Updated: your date here"],
+  tickKey:"sample-board",   /* name the ticks are saved under */
+  tickService:"",           /* empty = ticks stay in this browser; or the base address of your own tick service */
+
+  /* st is one of: done, now, next, warn.  stx is the label shown in the chip.  pct is 0 to 100. */
+  tickets:[
+   {id:"t1001",tab:"Booking form",num:"TCK-1001 (sample)",title:"Booking form: fewer steps",st:"done",stx:"Shipped",pct:100,
+    sum:"The request: let a patient book a visit in three screens, down from six.",
+    feats:[
+     {n:"Three-screen flow",w:"Merged the contact and visit-reason screens and moved the optional questions to the end.",y:"Fewer people give up halfway through a booking."},
+     {n:"Saved progress",w:"A half-finished booking is kept for one day on the same device.",y:"A patient who is interrupted can pick up where they stopped."},
+     {n:"Clear error messages",w:"Each field now says what is wrong in plain words, next to the field.",y:"Front-desk staff get fewer calls about the form."}],
+    done:["Plan approved by the sponsor","Built and tested in the test area","Released after sign-off"],
+    now:[],
+    next:["Watch feedback for two weeks","Close the ticket if nothing new comes in"],
+    ev:["Before and after screenshots","Test sheet with sample bookings","Sign-off message"],
+    out:[]},
+   {id:"t1002",tab:"Reminders",num:"TCK-1002 (sample)",title:"Reminder messages before a visit",st:"now",stx:"In progress",pct:55,
+    sum:"The request: send a reminder two days before a visit, with a link to rebook.",
+    feats:[
+     {n:"Reminder schedule",w:"A daily job picks the visits that are two days away and queues one message each.",y:"Missed visits cost the clinic time; a reminder is the cheapest fix."},
+     {n:"Rebook link",w:"Each message carries a link that opens the booking form with the visit filled in.",y:"Changing a visit takes one tap, with no phone call."}],
+    done:["Plan approved","Schedule built in the test area"],
+    now:["Wording of the message is in review","Testing with sample bookings"],
+    next:["Collect evidence","Ask for sign-off"],
+    ev:["Plan","Draft wording","Test results so far"],
+    out:["Only sample phone numbers are used in testing."]},
+   {id:"t1003",tab:"Reports",num:"TCK-1003 (sample)",title:"Reports page for clinic managers",st:"next",stx:"Planned",pct:10,
+    sum:"The request: one page showing bookings, cancellations and no-shows per week.",
+    feats:[
+     {n:"Weekly summary table",w:"Not built yet. Planned as one table with a row per clinic.",y:"Managers see the week at a glance without asking for a spreadsheet."},
+     {n:"Download as a file",w:"Not built yet. Planned as a single button above the table.",y:"The figures can go straight into a monthly report."}],
+    done:["Request read and questions listed"],
+    now:[],
+    next:["Write the plan","Agree which three figures matter most","No build before the plan is approved"],
+    ev:["Request text","List of open questions"],
+    out:[]},
+   {id:"t1004",tab:"Sign-on",num:"TCK-1004 (sample)",title:"Single sign-on for staff",st:"warn",stx:"Blocked",pct:30,
+    sum:"The request: staff sign in with their existing work account, with no second password.",
+    feats:[
+     {n:"Sign-in through the work account",w:"The sign-in screen hands over to the client's identity service and back.",y:"One password less to forget, and leavers lose access automatically."},
+     {n:"Fallback for outages",w:"A named administrator can still sign in directly if the identity service is down.",y:"The portal stays usable during an outage."}],
+    done:["Design agreed","Test setup prepared"],
+    now:["Blocked: waiting for access from the client's IT group"],
+    next:["Connect the test setup once access arrives","Test with two sample staff accounts"],
+    ev:["Design note","Access request and its date"],
+    out:["Sign-in secrets are entered by their owner and never written in a note or on this board."]}
+  ],
+
+  /* Each step: t = title, s = short line under it, x = text shown when the step is tapped. */
+  ladder:[
+   {t:"1 Explain",s:"What it is, in plain words",x:"Step 1, Explain. A short, plain description of the change and what it does not do. Sample text: replace with your own."},
+   {t:"2 Show",s:"A small live demo",x:"Step 2, Show. A demo on sample data so people can see it work before anything changes for them."},
+   {t:"3 Try",s:"A few people use it",x:"Step 3, Try. A small group uses it for real work for a short time and says what gets in the way."},
+   {t:"4 Roll out",s:"Everyone, with support",x:"Step 4, Roll out. The whole group moves over, with someone on hand to answer questions."},
+   {t:"5 Sustain",s:"Owned by the client",x:"Step 5, Sustain. The client's own people run it, and the notes they need are handed over."}
+  ],
+
+  /* c is one of: plan, research, message, meeting.  p = where the file lives.  u = link opened by the Open button (optional). */
+  documents:[
+   {t:"Sample project plan",c:"plan",d:"Week 1",p:"docs/sample-plan.md",u:"docs/sample-plan.md",x:"A one-page plan: goal, scope, phases and what done looks like."},
+   {t:"Sample research notes",c:"research",d:"Week 2",p:"docs/sample-research-notes.md",u:"docs/sample-research-notes.md",x:"Findings from the listening sessions, with the ideas ranked by effort and benefit."},
+   {t:"Sample meeting notes",c:"meeting",d:"Week 2",p:"docs/sample-meeting-notes.md",u:"docs/sample-meeting-notes.md",x:"Decisions, owners and open questions from one check-in."}
+  ]
+};
+/* ===== END OF EDIT BLOCK ===== */
+
+(function(){
+  var T=BOARD.tickets;
+  document.title=BOARD.owner+' | '+BOARD.client+' board';
+  document.getElementById('boardTitle').textContent=BOARD.owner+' | Project Board';
+  document.getElementById('boardSub').textContent=BOARD.subtitle;
+  var markEl=document.getElementById('mark'); markEl.textContent=BOARD.mark; markEl.setAttribute('aria-label',BOARD.client);
+  var pillsEl=document.getElementById('pills'), themeBtn=document.getElementById('themeBtn');
+  BOARD.pills.forEach(function(p){var s=document.createElement('span'); s.className='pill'; s.textContent=p; pillsEl.insertBefore(s,themeBtn)});
+
+  var tabs=document.getElementById('tabs'), subtabs=document.getElementById('subtabs'), panels=document.getElementById('panels'), tiles=document.getElementById('tiles');
+  var order=[{id:"overview",l:"Overview",s:"all tickets"},{id:"today",l:"Today",s:"to-do list"},{id:"tickets",l:"Tickets",s:T.length+" items"},
+    {id:"workstream",l:"Workstream",s:"status + build"},{id:"advisory",l:"Advisory",s:"plan + documents"}];
+  var tids=T.map(function(t){return t.id}), lastTicket=tids[0];
+  function li(a){return a.map(function(x){return '<li>'+x+'</li>'}).join('')}
+  function col(cls,title,a,i){return a.length?'<div class="card '+cls+'" style="--i:'+i+'"><h3><span class="dot"></span>'+title+'</h3><ul>'+li(a)+'</ul></div>':''}
+  function feats(a){return a.map(function(f,i){return '<div class="fcard" style="--i:'+i+'"><h3>'+f.n+'</h3><dl><dt>What changed</dt><dd>'+f.w+'</dd><dt>Why it matters</dt><dd>'+f.y+'</dd></dl></div>'}).join('')}
+  T.forEach(function(t,k){
+    var s=document.createElement('section'); s.className='panel'; s.id=t.id; s.setAttribute('role','tabpanel'); s.hidden=true;
+    s.innerHTML='<h2>'+t.title+' <span class="chip '+t.st+'">'+t.stx+'</span></h2><p class="lede">'+t.num+'. '+t.sum+'</p>'+
+      '<div class="small">Progress</div><div class="bar"><i style="--w:'+t.pct+'%"></i></div>'+
+      '<h2>Features and changes</h2><div class="feat">'+feats(t.feats)+'</div>'+
+      (t.out&&t.out.length?'<div class="callout info"><b>Note:</b> '+t.out.join(' ')+'</div>':'')+
+      '<h2>Status</h2><div class="grid">'+col('done','Done',t.done,0)+col('now','Now',t.now,1)+col('next','Next',t.next,2)+'</div>'+
+      '<h2>Evidence kept</h2><div class="card" style="--i:3"><ul>'+li(t.ev)+'</ul></div>';
+    panels.appendChild(s);
+    var b=document.createElement('button'); b.type='button'; b.className='card tile'; b.style.setProperty('--i',k); b.dataset.go=t.id;
+    b.innerHTML='<h3><span>'+t.tab+'</span><span class="chip '+t.st+'">'+t.stx+'</span></h3><div class="small">'+t.num+'</div><div class="small">'+t.feats.length+' features</div><div class="bar"><i style="--w:'+t.pct+'%"></i></div>';
+    tiles.appendChild(b);
+  });
+  function mk(parent,o){
+    var b=document.createElement('button'); b.type='button'; b.className='tab'; b.setAttribute('role','tab'); b.dataset.id=o.id; b.id='tab-'+o.id;
+    if(o.id!=='tickets')b.setAttribute('aria-controls',o.id);
+    b.innerHTML=o.l+'<small>'+o.s+'</small>'; parent.appendChild(b);
+  }
+  order.forEach(function(o){mk(tabs,o)});
+  T.forEach(function(t){mk(subtabs,{id:t.id,l:t.tab,s:t.num.split(' ')[0]})});
+  var tabEls=[].slice.call(tabs.children), subEls=[].slice.call(subtabs.children), panEls=[].slice.call(document.querySelectorAll('.panel'));
+  function show(id,push){
+    if(id==='tickets') id=lastTicket;
+    if(!document.getElementById(id)) id='overview';
+    var isT=tids.indexOf(id)>-1, main=isT?'tickets':id;
+    if(isT) lastTicket=id;
+    tabEls.forEach(function(t){var on=t.dataset.id===main;t.setAttribute('aria-selected',String(on)); if(on)t.scrollIntoView({block:'nearest',inline:'center'})});
+    subtabs.hidden=!isT;
+    subEls.forEach(function(t){var on=t.dataset.id===id;t.setAttribute('aria-selected',String(on)); if(on&&isT)t.scrollIntoView({block:'nearest',inline:'center'})});
+    panEls.forEach(function(p){p.hidden=p.id!==id});
+    requestAnimationFrame(syncSlide);
+    if(push!==false){try{history.replaceState(null,'','#'+id)}catch(e){}}
+    window.scrollTo(0,0);
+    if(id==='overview')count();
+  }
+  function wire(els){
+    els.forEach(function(t,i){
+      t.addEventListener('click',function(){show(t.dataset.id)});
+      t.addEventListener('keydown',function(e){var n=null; if(e.key==='ArrowRight')n=els[(i+1)%els.length]; if(e.key==='ArrowLeft')n=els[(i-1+els.length)%els.length]; if(n){n.focus();n.click()}});
+    });
+  }
+  wire(tabEls); wire(subEls);
+  tiles.addEventListener('click',function(e){var b=e.target.closest('[data-go]'); if(b)show(b.dataset.go)});
+  function count(){
+    [].forEach.call(document.querySelectorAll('[data-n]'),function(el){
+      var to=+el.dataset.n, t0=null;
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=to;return}
+      function step(ts){if(!t0)t0=ts; var p=Math.min((ts-t0)/900,1); el.textContent=Math.round(to*(1-Math.pow(1-p,3))); if(p<1)requestAnimationFrame(step)}
+      requestAnimationFrame(step);
+    });
+  }
+  /* ---- check boxes: saved in this browser; also sent to the tick service when one is set ---- */
+  var KEY=BOARD.tickKey, API=String(BOARD.tickService||'').trim().replace(/\/+$/,'');
+  var dev=("web "+(navigator.platform||"")+" "+((navigator.userAgent.match(/(Firefox|Chrome|Safari)\/[\d.]+/)||[""])[0])).trim().slice(0,48);
+  var seenK={};
+  [].forEach.call(document.querySelectorAll('ul.todo > li[data-k]'),function(li){
+    var k=li.dataset.k; if(seenK[k])console.error('duplicate key',k); seenK[k]=1;
+    var cb=document.createElement('input'); cb.type='checkbox'; cb.className='box'; cb.id='k-'+k;
+    var lab=document.createElement('label'); lab.htmlFor=cb.id;
+    var when=li.querySelector('.when');
+    [].slice.call(li.childNodes).forEach(function(nd){if(nd!==when)lab.appendChild(nd)});
+    li.insertBefore(cb,li.firstChild); li.insertBefore(lab,cb.nextSibling);
+  });
+  var boxes=[].slice.call(document.querySelectorAll('.box'));
+  var sync=document.getElementById('sync'), stext=document.getElementById('stext');
+  function grp(b){return b.closest('ul').dataset.group}
+  function paint(){
+    var n=0, per={};
+    boxes.forEach(function(b){var g=grp(b); per[g]=per[g]||[0,0]; per[g][1]++; b.closest('li').classList.toggle('ticked',b.checked); if(b.checked){n++;per[g][0]++}});
+    [].forEach.call(document.querySelectorAll('[data-count]'),function(e){var v=per[e.dataset.count]||[0,0]; e.textContent=v[0]+' / '+v[1]+' done'});
+    document.getElementById('scount').textContent=n+' / '+boxes.length;
+    document.getElementById('sbar').style.width=(boxes.length?100*n/boxes.length:0)+'%';
+  }
+  function setStatus(cls,msg){sync.className='sync '+cls; stext.textContent=msg}
+  function local(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}}
+  function saveLocal(o){try{localStorage.setItem(KEY,JSON.stringify(o));return true}catch(e){return false}}
+  function apply(state){boxes.forEach(function(b){var k=b.closest('li').dataset.k; if(k in state)b.checked=!!state[k]}); paint()}
+  apply(local());
+  function load(){
+    if(!API){setStatus('ok','Ticks are kept in this browser. No server is used.');return}
+    fetch(API+'/checks?key='+encodeURIComponent(KEY),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+      var state=(d&&d.state)||d||{}; apply(state); saveLocal(state); setStatus('ok','Ticks loaded from the tick service at '+new Date().toLocaleTimeString());
+    }).catch(function(e){setStatus('warn','Tick service not reachable ('+e.message+'). Showing the copy kept in this browser.')});
+  }
+  load();
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
+  boxes.forEach(function(b){b.addEventListener('change',function(){
+    var k=b.closest('li').dataset.k, o=local(); o[k]=b.checked; var kept=saveLocal(o); paint();
+    if(!API){
+      if(kept)setStatus('ok','Saved in this browser at '+new Date().toLocaleTimeString());
+      else setStatus('warn','This browser refused to store the tick. It is gone when the page closes.');
+      return;
+    }
+    setStatus('','Saving...');
+    fetch(API+'/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({briefKey:KEY,k:k,state:b.checked,device:dev})})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+      .then(function(){setStatus('ok','Saved to the tick service at '+new Date().toLocaleTimeString())})
+      .catch(function(e){setStatus('warn','Tick service did not save it ('+e.message+'). The tick is kept in this browser only.')});
+  })});
+
+  /* ---- ladder ---- */
+  var LAD=BOARD.ladder;
+  var lad=document.getElementById('ladder'), ladText=document.getElementById('ladderText');
+  LAD.forEach(function(o,i){
+    var b=document.createElement('button'); b.type='button'; b.className='step'; b.style.setProperty('--i',i); b.dataset.l=i; b.setAttribute('aria-pressed','false');
+    var t=document.createElement('b'); t.textContent=o.t; var s=document.createElement('span'); s.textContent=o.s; b.appendChild(t); b.appendChild(s); lad.appendChild(b);
+  });
+  function setLad(i){[].forEach.call(lad.children,function(b){b.setAttribute('aria-pressed',String(+b.dataset.l===i))}); ladText.textContent=LAD[i]?LAD[i].x:''}
+  lad.addEventListener('click',function(e){var b=e.target.closest('[data-l]'); if(b)setLad(+b.dataset.l)});
+  setLad(0);
+
+  /* ---- documents ---- */
+  var DOCS=BOARD.documents;
+  function docRow(o){
+    var d=document.createElement('details'); d.className='doc'; d.dataset.c=o.c; d.dataset.q=(o.t+' '+o.x+' '+o.c).toLowerCase();
+    var sm=document.createElement('summary'); var b=document.createElement('b'); b.textContent=o.t; sm.appendChild(b);
+    var c1=document.createElement('span'); c1.className='chip'; c1.textContent=o.c; sm.appendChild(c1);
+    var c2=document.createElement('span'); c2.className='small'; c2.textContent=o.d; sm.appendChild(c2);
+    var body=document.createElement('div'); body.className='body';
+    var px=document.createElement('p'); px.style.margin='0'; px.textContent=o.x; body.appendChild(px);
+    var pa=document.createElement('code'); pa.className='path'; pa.textContent=o.p; body.appendChild(pa);
+    var bt=document.createElement('button'); bt.type='button'; bt.className='copy'; bt.textContent='Copy path';
+    bt.addEventListener('click',function(){
+      function ok(){bt.textContent='Copied'; setTimeout(function(){bt.textContent='Copy path'},2500)}
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(o.p).then(ok,fallback)}else fallback();
+      function fallback(){var ta=document.createElement('textarea'); ta.value=o.p; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); ok()}catch(e){bt.textContent='Select the path and copy it'} document.body.removeChild(ta)}
+    });
+    if(o.u){var a=document.createElement('a'); a.className='copy'; a.href=o.u; a.target='_blank'; a.rel='noopener'; a.textContent='Open'; a.style.textDecoration='none'; a.style.marginRight='8px'; body.appendChild(a)}
+    body.appendChild(bt); d.appendChild(sm); d.appendChild(body); return d;
+  }
+  var docsEl=document.getElementById('docs');
+  DOCS.forEach(function(o){docsEl.appendChild(docRow(o))});
+  var docQ=document.getElementById('docQ'), fbtns=[].slice.call(document.querySelectorAll('.fbtn')), curF='all';
+  function filt(){
+    var q=docQ.value.trim().toLowerCase(), n=0;
+    [].forEach.call(docsEl.children,function(d){var on=(curF==='all'||d.dataset.c===curF)&&(!q||d.dataset.q.indexOf(q)>-1); d.hidden=!on; if(on)n++});
+    document.getElementById('docCount').textContent=n+' of '+DOCS.length;
+  }
+  docQ.addEventListener('input',filt);
+  fbtns.forEach(function(b){b.addEventListener('click',function(){curF=b.dataset.f; fbtns.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))}); filt()})});
+  filt();
+
+  /* ---- slider under the ticket tabs ---- */
+  var slide=document.getElementById('subslide');
+  function syncSlide(){var max=subtabs.scrollWidth-subtabs.clientWidth; slide.hidden=subtabs.hidden||max<=4; slide.max=Math.max(max,1); slide.value=subtabs.scrollLeft}
+  slide.addEventListener('input',function(){subtabs.scrollLeft=+slide.value});
+  subtabs.addEventListener('scroll',function(){slide.value=subtabs.scrollLeft});
+  window.addEventListener('resize',syncSlide);
+
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1),false)});
+  show(location.hash.slice(1)||'overview',false);
+  themeBtn.addEventListener('click',function(){
+    var r=document.documentElement, cur=r.getAttribute('data-theme');
+    var dark=cur?cur==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    r.setAttribute('data-theme',dark?'light':'dark');
+  });
+})();
+</script>
+</body>
+</html>
